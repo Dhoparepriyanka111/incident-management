@@ -48,4 +48,13 @@ updateIncident(
     incident
   );
 }
+
+  // Delete incident by ID
+  deleteIncident(id: number): Observable<string> {
+    return this.http.delete(
+      `${this.apiUrl}/${id}`,
+      { responseType: 'text' }
+    );
+  }
+
 }

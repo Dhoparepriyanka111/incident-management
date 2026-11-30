@@ -25,7 +25,7 @@ export class AllIncidentsComponent implements OnInit {
 
   isLoading: boolean = false;
   errorMessage: string = '';
-
+  successMessage: string = '';
   constructor(private incidentService: IncidentService) {}
 
   ngOnInit(): void {
@@ -85,5 +85,54 @@ export class AllIncidentsComponent implements OnInit {
     this.filteredIncidents = this.incidents;
 
   }
+
+  // Delete incident after confirmation
+  deleteIncident(id: number): void {
+
+    const confirmed = window.confirm(
+      `Are you sure you want to delete incident #${id}?`
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    this.successMessage = '';
+    this.errorMessage = '';
+
+    this.incidentService.deleteIncident(id).subscribe({
+
+      next: (response) => {
+
+        console.log('Incident deleted:', response);
+
+        // Remove deleted incident from local array
+        this.incidents = this.incidents.filter(
+          incident => incident.id !== id
+        );
+
+        // Refresh displayed records using existing filters
+        this.filterIncidents();
+
+        this.successMessage = response ||
+          `Incident #${id} deleted successfully!`;
+
+      },
+
+      error: (error) => {
+
+        console.error('Error deleting incident:', error);
+
+        this.errorMessage =
+          error.error?.message ||
+          error.error ||
+          'Unable to delete incident. Please try again.';
+
+      }
+
+    });
+
+  }
+
 
 }

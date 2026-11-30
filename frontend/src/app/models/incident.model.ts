@@ -1,6 +1,6 @@
 
 export interface Incident {
-  id?: number;
+  id: number;
   title: string;
   description: string;
   category: string;

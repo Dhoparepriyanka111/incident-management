@@ -218,4 +218,32 @@ tr:hover td {
 .incident-title-link:hover {
   text-decoration: underline;
 }
+
 }
+
+/* Delete Button */
+.delete-btn {
+  background: #ffe8e8;
+  color: #ed4545;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.delete-btn:hover {
+  background: #ffd5d5;
+}
+
+/* Success Message */
+.success-message {
+  background: #e2f7ed;
+  color: #159b60;
+  padding: 14px;
+  border-radius: 6px;
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+
