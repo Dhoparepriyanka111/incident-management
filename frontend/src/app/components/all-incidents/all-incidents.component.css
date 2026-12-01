@@ -221,6 +221,70 @@ tr:hover td {
 
 }
 
+/* Pagination Container */
+.pagination-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 25px;
+}
+
+/* Previous and Next Buttons */
+.page-btn {
+  background: #ffffff;
+  color: #3975f6;
+  border: 1px solid #e0e5ed;
+  padding: 9px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.page-btn:hover:not(:disabled) {
+  background: #edf2ff;
+}
+
+/* Page Number Buttons */
+.page-number {
+  background: #ffffff;
+  color: #34445f;
+  border: 1px solid #e0e5ed;
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+/* Active Page */
+.page-number.active {
+  background: #3975f6;
+  color: #ffffff;
+  border-color: #3975f6;
+}
+
+/* Disabled Buttons */
+.page-btn:disabled {
+  background: #f4f6fb;
+  color: #a1aabb;
+  cursor: not-allowed;
+}
+
+/* Pagination Responsive Design */
+@media (max-width: 480px) {
+  .pagination-container {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .page-btn {
+    padding: 8px 11px;
+  }
+}
+
+
 /* Delete Button */
 .delete-btn {
   background: #ffe8e8;

@@ -2,7 +2,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-
+import { PaginationResponse } from '../models/pagination-response.model';
 import { Incident } from '../models/incident.model';
 import { DashboardSummary } from '../models/dashboard-summary.model';
 
@@ -56,5 +56,18 @@ updateIncident(
       { responseType: 'text' }
     );
   }
+
+  // Get incidents with pagination
+  getIncidentsPage(
+    page: number,
+    size: number
+  ): Observable<PaginationResponse<Incident>> {
+
+    return this.http.get<PaginationResponse<Incident>>(
+      `${this.apiUrl}/page?page=${page}&size=${size}`
+    );
+
+  }
+
 
 }

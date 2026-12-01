@@ -2,15 +2,15 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 
 import { IncidentService } from '../../services/incident.service';
 import { Incident } from '../../models/incident.model';
-import { RouterLink} from '@angular/router';
 
 @Component({
   selector: 'app-all-incidents',
   standalone: true,
- imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './all-incidents.component.html',
   styleUrl: './all-incidents.component.css'
 })
@@ -18,6 +18,7 @@ export class AllIncidentsComponent implements OnInit {
 
   incidents: Incident[] = [];
   filteredIncidents: Incident[] = [];
+  paginatedIncidents: Incident[] = [];
 
   searchText: string = '';
   selectedStatus: string = '';
@@ -26,6 +27,14 @@ export class AllIncidentsComponent implements OnInit {
   isLoading: boolean = false;
   errorMessage: string = '';
   successMessage: string = '';
+
+  // Pagination properties
+  currentPage: number = 0;
+  pageSize: number = 5;
+  totalPages: number = 0;
+  totalElements: number = 0;
+  pageNumbers: number[] = [];
+
   constructor(private incidentService: IncidentService) {}
 
   ngOnInit(): void {
@@ -42,7 +51,7 @@ export class AllIncidentsComponent implements OnInit {
 
       next: (data) => {
         this.incidents = data;
-        this.filteredIncidents = data;
+        this.filterIncidents();
         this.isLoading = false;
       },
 
@@ -56,12 +65,12 @@ export class AllIncidentsComponent implements OnInit {
   }
 
   // Search and filter incidents
-  filterIncidents(): void {
+  filterIncidents(resetPage: boolean = true): void {
 
     this.filteredIncidents = this.incidents.filter((incident) => {
 
       const matchesSearch =
-        incident.title.toLowerCase().includes(this.searchText.toLowerCase());
+        incident.title.toLowerCase().includes(this.searchText.toLowerCase().trim());
 
       const matchesStatus =
         !this.selectedStatus || incident.status === this.selectedStatus;
@@ -73,6 +82,61 @@ export class AllIncidentsComponent implements OnInit {
 
     });
 
+    if (resetPage) {
+      this.currentPage = 0;
+    }
+
+    this.updatePagination();
+
+  }
+
+  // Update pagination data
+  updatePagination(): void {
+
+    this.totalElements = this.filteredIncidents.length;
+
+    this.totalPages = Math.ceil(this.totalElements / this.pageSize);
+
+    this.pageNumbers = Array.from(
+      { length: this.totalPages },
+      (_, index) => index
+    );
+
+    // Handle deletion of the last record on the current page
+    if (this.totalPages === 0) {
+      this.currentPage = 0;
+    } else if (this.currentPage >= this.totalPages) {
+      this.currentPage = this.totalPages - 1;
+    }
+
+    const startIndex = this.currentPage * this.pageSize;
+    const endIndex = startIndex + this.pageSize;
+
+    this.paginatedIncidents =
+      this.filteredIncidents.slice(startIndex, endIndex);
+
+  }
+
+  // Navigate to a particular page
+  goToPage(page: number): void {
+
+    if (page < 0 || page >= this.totalPages) {
+      return;
+    }
+
+    this.currentPage = page;
+    this.updatePagination();
+
+  }
+
+  // Previous page
+  previousPage(): void {
+    this.goToPage(this.currentPage - 1);
+  }
+
+  // Next page
+  nextPage(): void {
+    this.goToPage(this.currentPage + 1);
   }
 
   // Clear all filters
@@ -82,7 +146,7 @@ export class AllIncidentsComponent implements OnInit {
     this.selectedStatus = '';
     this.selectedPriority = '';
 
-    this.filteredIncidents = this.incidents;
+    this.filterIncidents();
 
   }
 
@@ -106,13 +170,12 @@ export class AllIncidentsComponent implements OnInit {
 
         console.log('Incident deleted:', response);
 
-        // Remove deleted incident from local array
         this.incidents = this.incidents.filter(
           incident => incident.id !== id
         );
 
-        // Refresh displayed records using existing filters
-        this.filterIncidents();
+        // Keep existing search and filter selections
+        this.filterIncidents(false);
 
         this.successMessage = response ||
           `Incident #${id} deleted successfully!`;
@@ -133,6 +196,5 @@ export class AllIncidentsComponent implements OnInit {
     });
 
   }
-
 
 }

@@ -1,6 +1,4 @@
-
 <div class="incidents-container">
-
   <!-- Page Header -->
   <div class="page-header">
     <div>
@@ -11,7 +9,6 @@
 
   <!-- Search and Filters -->
   <div class="filter-section">
-
     <div class="search-box">
       <input
         type="text"
@@ -21,51 +18,38 @@
       />
     </div>
 
-    <select
-      [(ngModel)]="selectedStatus"
-      (change)="filterIncidents()"
-    >
+    <select [(ngModel)]="selectedStatus" (change)="filterIncidents()">
       <option value="">All Status</option>
       <option value="NEW">New</option>
       <option value="IN_PROGRESS">In Progress</option>
       <option value="RESOLVED">Resolved</option>
     </select>
 
-    <select
-      [(ngModel)]="selectedPriority"
-      (change)="filterIncidents()"
-    >
+    <select [(ngModel)]="selectedPriority" (change)="filterIncidents()">
       <option value="">All Priority</option>
       <option value="HIGH">High</option>
       <option value="MEDIUM">Medium</option>
       <option value="LOW">Low</option>
     </select>
 
-    <button class="clear-btn" (click)="clearFilters()">
-      Clear Filters
-    </button>
-
+    <button class="clear-btn" (click)="clearFilters()">Clear Filters</button>
   </div>
 
   <!-- Loading -->
-  <div class="message" *ngIf="isLoading">
-    Loading incidents...
-  </div>
+  <div class="message" *ngIf="isLoading">Loading incidents...</div>
 
   <!-- Error -->
   <div class="error-message" *ngIf="errorMessage">
     {{ errorMessage }}
   </div>
   <!-- Success Message -->
-<div class="success-message" *ngIf="successMessage">
-  {{ successMessage }}
-</div>
+  <div class="success-message" *ngIf="successMessage">
+    {{ successMessage }}
+  </div>
 
   <!-- Incidents Table -->
-    <div  class="table-container" *ngIf="!isLoading">
-
+  <div class="table-container" *ngIf="!isLoading">
     <table>
-
       <thead>
         <tr>
           <th>ID</th>
@@ -80,18 +64,17 @@
       </thead>
 
       <tbody>
-
-        <tr *ngFor="let incident of filteredIncidents">
-
+        <tr *ngFor="let incident of paginatedIncidents">
           <td>#{{ incident.id }}</td>
 
           <td class="incident-title">
-  <a
-    [routerLink]="['/incidents', incident.id]"
-    class="incident-title-link">
-    {{ incident.title }}
-  </a>
-</td>
+            <a
+              [routerLink]="['/incidents', incident.id]"
+              class="incident-title-link"
+            >
+              {{ incident.title }}
+            </a>
+          </td>
 
           <td>{{ incident.category }}</td>
 
@@ -109,38 +92,69 @@
               class="status-badge"
               [ngClass]="incident.status.toLowerCase()"
             >
-              {{ incident.status.replace('_', ' ') }}
+              {{ incident.status.replace("_", " ") }}
             </span>
           </td>
 
-          <td>{{ incident.assignedTo || 'Not Assigned' }}</td>
+          <td>{{ incident.assignedTo || "Not Assigned" }}</td>
 
-          <td>{{ incident.createdAt | date:'dd MMM yyyy' }}</td>
+          <td>{{ incident.createdAt | date: "dd MMM yyyy" }}</td>
           <td>
-  <button
-    class="delete-btn"
-    (click)="deleteIncident(incident.id)">
-    Delete
-  </button>
-</td>
-
-        </tr>
-
-        <tr *ngIf="filteredIncidents.length === 0">
-         <td colspan="8" class="no-data">
-            No incidents found.
+            <button class="delete-btn" (click)="deleteIncident(incident.id)">
+              Delete
+            </button>
           </td>
         </tr>
 
+        <tr *ngIf="filteredIncidents.length === 0">
+          <td colspan="8" class="no-data">No incidents found.</td>
+        </tr>
       </tbody>
-
     </table>
+  </div>
 
+  <!-- Pagination Controls -->
+  <div class="pagination-container" *ngIf="totalPages > 1">
+    <button
+      class="page-btn"
+      (click)="previousPage()"
+      [disabled]="currentPage === 0"
+    >
+      Previous
+    </button>
+
+    <button
+      class="page-number"
+      *ngFor="let page of pageNumbers"
+      [class.active]="currentPage === page"
+      (click)="goToPage(page)"
+    >
+      {{ page + 1 }}
+    </button>
+
+    <button
+      class="page-btn"
+      (click)="nextPage()"
+      [disabled]="currentPage >= totalPages - 1"
+    >
+      Next
+    </button>
   </div>
 
   <!-- Total Records -->
-  <div class="record-count" *ngIf="!isLoading && !errorMessage">
-    Showing {{ filteredIncidents.length }} of {{ incidents.length }} incidents
-  </div>
 
+  <div class="record-count" *ngIf="!isLoading && !errorMessage">
+    Showing
+    {{ totalElements === 0 ? 0 : currentPage * pageSize + 1 }}
+
+    -
+
+    {{
+      (currentPage + 1) * pageSize < totalElements
+        ? (currentPage + 1) * pageSize
+        : totalElements
+    }}
+
+    of {{ totalElements }} incidents
+  </div>
 </div>
