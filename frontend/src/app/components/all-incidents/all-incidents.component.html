@@ -112,7 +112,34 @@
             </small>
           </td>
 
-          <td>{{ incident.assignedTo || "Not Assigned" }}</td>
+          <td>
+            <select
+              #teamSelect
+              class="assignment-select"
+              [value]="incident.assignedTo || ''"
+              [disabled]="updatingIncidentIds.includes(incident.id)"
+              (change)="
+                updateIncidentAssignment(incident, teamSelect.value, teamSelect)
+              "
+            >
+              <option value="">Not Assigned</option>
+
+              <option value="Support Team">Support Team</option>
+
+              <option value="Development Team">Development Team</option>
+
+              <option value="Network Team">Network Team</option>
+
+              <option value="Hardware Team">Hardware Team</option>
+            </select>
+
+            <small
+              class="updating-text"
+              *ngIf="updatingIncidentIds.includes(incident.id)"
+            >
+              Updating...
+            </small>
+          </td>
 
           <td>{{ incident.createdAt | date: "dd MMM yyyy" }}</td>
           <td>

@@ -152,6 +152,91 @@ export class AllIncidentsComponent implements OnInit {
 
   }
 
+  // Update incident assignment
+  updateIncidentAssignment(
+    incident: Incident,
+    newAssignedTo: string,
+    selectElement: HTMLSelectElement
+  ): void {
+
+    const previousAssignedTo = incident.assignedTo || '';
+
+    if (newAssignedTo === previousAssignedTo) {
+      return;
+    }
+
+    this.successMessage = '';
+    this.errorMessage = '';
+
+    if (this.updatingIncidentIds.includes(incident.id)) {
+      selectElement.value = previousAssignedTo;
+      return;
+    }
+
+    this.updatingIncidentIds = [
+      ...this.updatingIncidentIds,
+      incident.id
+    ];
+
+    // Prepare complete incident data for PUT API
+    const updatedData: Partial<Incident> = {
+      title: incident.title,
+      description: incident.description,
+      category: incident.category,
+      priority: incident.priority,
+      status: incident.status,
+      reporterName: incident.reporterName,
+      reporterEmail: incident.reporterEmail,
+      assignedTo: newAssignedTo
+    };
+
+    this.incidentService.updateIncident(
+      incident.id,
+      updatedData
+    ).subscribe({
+
+      next: (response) => {
+
+        this.incidents = this.incidents.map(item =>
+          item.id === incident.id
+            ? { ...item, assignedTo: response.assignedTo || '' }
+            : item
+        );
+
+        this.updatingIncidentIds =
+          this.updatingIncidentIds.filter(
+            id => id !== incident.id
+          );
+
+        this.filterIncidents(false);
+
+        this.successMessage =
+          `Incident #${incident.id} assignment updated successfully!`;
+
+      },
+
+      error: (error) => {
+
+        console.error('Assignment update failed:', error);
+
+        selectElement.value = previousAssignedTo;
+
+        this.updatingIncidentIds =
+          this.updatingIncidentIds.filter(
+            id => id !== incident.id
+          );
+
+        this.errorMessage =
+          error.error?.message ||
+          'Unable to update incident assignment. Please try again.';
+
+      }
+
+    });
+
+  }
+
+
   // Delete incident after confirmation
   deleteIncident(id: number): void {
 
