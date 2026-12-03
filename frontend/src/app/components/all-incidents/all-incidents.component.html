@@ -88,12 +88,28 @@
           </td>
 
           <td>
-            <span
-              class="status-badge"
-              [ngClass]="incident.status.toLowerCase()"
+            <select
+              #statusSelect
+              class="status-select"
+              [value]="incident.status"
+              [disabled]="updatingIncidentIds.includes(incident.id)"
+              (change)="
+                updateIncidentStatus(incident, statusSelect.value, statusSelect)
+              "
             >
-              {{ incident.status.replace("_", " ") }}
-            </span>
+              <option value="NEW">New</option>
+
+              <option value="IN_PROGRESS">In Progress</option>
+
+              <option value="RESOLVED">Resolved</option>
+            </select>
+
+            <small
+              class="updating-text"
+              *ngIf="updatingIncidentIds.includes(incident.id)"
+            >
+              Updating...
+            </small>
           </td>
 
           <td>{{ incident.assignedTo || "Not Assigned" }}</td>

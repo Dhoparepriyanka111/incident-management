@@ -27,6 +27,8 @@ export class AllIncidentsComponent implements OnInit {
   isLoading: boolean = false;
   errorMessage: string = '';
   successMessage: string = '';
+  // Track incidents currently updating
+  updatingIncidentIds: number[] = [];
 
   // Pagination properties
   currentPage: number = 0;
@@ -197,4 +199,90 @@ export class AllIncidentsComponent implements OnInit {
 
   }
 
+  // Update incident status
+  updateIncidentStatus(
+    incident: Incident,
+    newStatus: string,
+    selectElement: HTMLSelectElement
+  ): void {
+
+    const previousStatus = incident.status;
+
+    if (newStatus === previousStatus) {
+      return;
+    }
+
+    this.successMessage = '';
+    this.errorMessage = '';
+
+    this.updatingIncidentIds = [
+      ...this.updatingIncidentIds,
+      incident.id
+    ];
+
+    // Prepare complete incident data for PUT API
+    const updatedData: Partial<Incident> = {
+
+      title: incident.title,
+      description: incident.description,
+      category: incident.category,
+      priority: incident.priority,
+      status: newStatus,
+      reporterName: incident.reporterName,
+      reporterEmail: incident.reporterEmail,
+      assignedTo: incident.assignedTo
+
+    };
+
+    // Call Spring Boot PUT API
+    this.incidentService.updateIncident(
+      incident.id,
+      updatedData
+    ).subscribe({
+
+      next: (response) => {
+
+        // Update status in local array
+        this.incidents = this.incidents.map(item =>
+          item.id === incident.id
+            ? { ...item, status: response.status }
+            : item
+        );
+
+        this.updatingIncidentIds =
+          this.updatingIncidentIds.filter(
+            id => id !== incident.id
+          );
+
+        // Refresh search, filters and pagination
+        this.filterIncidents(false);
+
+        this.successMessage =
+          `Incident #${incident.id} status updated successfully!`;
+
+        console.log('Status updated:', response);
+
+      },
+
+      error: (error) => {
+
+        console.error('Status update failed:', error);
+
+        // Restore previous dropdown selection
+        selectElement.value = previousStatus;
+
+        this.updatingIncidentIds =
+          this.updatingIncidentIds.filter(
+            id => id !== incident.id
+          );
+
+        this.errorMessage =
+          error.error?.message ||
+          'Unable to update incident status. Please try again.';
+
+      }
+
+    });
+
+  }
 }
