@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 import { PaginationResponse } from '../models/pagination-response.model';
 import { Incident } from '../models/incident.model';
 import { DashboardSummary } from '../models/dashboard-summary.model';
-
+import { IncidentActivity } from '../models/incident-activity.model';
 @Injectable({
   providedIn: 'root'
 })
@@ -68,6 +68,27 @@ updateIncident(
     );
 
   }
+  // Get activity history for an incident
+getActivitiesByIncidentId(
+  incidentId: number
+): Observable<IncidentActivity[]> {
 
+  return this.http.get<IncidentActivity[]>(
+    `${this.apiUrl}/${incidentId}/activities`
+  );
 
+}
+
+// Add work note to an incident
+addIncidentActivity(
+  incidentId: number,
+  activity: Partial<IncidentActivity>
+): Observable<IncidentActivity> {
+
+  return this.http.post<IncidentActivity>(
+    `${this.apiUrl}/${incidentId}/activities`,
+    activity
+  );
+
+}
 }

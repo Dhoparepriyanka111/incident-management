@@ -118,5 +118,110 @@
         </div>
       </div>
     </div>
+
+    <!-- Activity History Section -->
+    <div class="activity-card" *ngIf="incident">
+      <div class="activity-header">
+        <h3>Activity History</h3>
+        <p>Track updates and work notes for this incident.</p>
+      </div>
+
+      <!-- Activity Loading -->
+      <div class="message" *ngIf="isLoadingActivities">
+        Loading activity history...
+      </div>
+
+      <!-- Activity Error -->
+      <div class="error-message" *ngIf="activityError">
+        {{ activityError }}
+      </div>
+
+      <!-- Activity Timeline -->
+      <div
+        class="activity-timeline"
+        *ngIf="!isLoadingActivities && !activityError"
+      >
+        <div class="activity-item" *ngFor="let activity of activities">
+          <div class="activity-icon">
+            <span>✓</span>
+          </div>
+
+          <div class="activity-content">
+            <div class="activity-title">
+              <strong>
+                {{ activity.activityType.replace("_", " ") }}
+              </strong>
+
+              <span class="activity-date">
+                {{ activity.createdAt | date: "dd MMM yyyy, hh:mm a" }}
+              </span>
+            </div>
+
+            <p class="activity-description">
+              {{ activity.description }}
+            </p>
+
+            <small class="activity-user">
+              By: {{ activity.performedBy || "Unknown" }}
+            </small>
+
+            <div
+              class="activity-change"
+              *ngIf="activity.oldValue || activity.newValue"
+            >
+              <span *ngIf="activity.oldValue">
+                {{ activity.oldValue }}
+              </span>
+
+              <span *ngIf="activity.oldValue && activity.newValue"> → </span>
+
+              <span *ngIf="activity.newValue">
+                {{ activity.newValue }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- No Activities -->
+        <div class="no-activity" *ngIf="activities.length === 0">
+          No activity history available for this incident.
+        </div>
+      </div>
+
+      <!-- Add Work Note -->
+      <div class="work-note-section">
+        <h3>Add Work Note</h3>
+
+        <p>Record an investigation update or resolution note.</p>
+
+        <textarea
+          [(ngModel)]="workNote"
+          rows="4"
+          placeholder="Enter your work note here..."
+        >
+        </textarea>
+
+        <!-- Validation Message -->
+        <small class="error-text" *ngIf="workNoteError">
+          {{ workNoteError }}
+        </small>
+
+        <!-- Success Message -->
+        <div class="success-message" *ngIf="activitySuccess">
+          {{ activitySuccess }}
+        </div>
+
+        <div class="work-note-actions">
+          <button
+            type="button"
+            class="work-note-btn"
+            [disabled]="isSubmittingNote"
+            (click)="addWorkNote()"
+          >
+            {{ isSubmittingNote ? "Saving..." : "Add Work Note" }}
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
